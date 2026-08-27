@@ -1,0 +1,23 @@
+{
+  "users": 4,
+  "total": 4,
+  "generatedAt": "2026-08-26T00:00:00Z",
+  "list": [
+    {
+      "appid": 620,
+      "name": "Portal 2",
+      "count": 4
+    },
+    {
+      "appid": 413150,
+      "name": "Stardew Valley",
+      "count": 3
+    },
+    {
+      "appid": 400,
+      "name": "Portal",
+      "count": 2
+    }
+  ]
+}
+

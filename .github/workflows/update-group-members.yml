@@ -1,0 +1,44 @@
+name: Update group members
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-group-members
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Update group members
+        env:
+          STEAMGIFTS_COOKIE: ${{ secrets.STEAMGIFTS_COOKIE }}
+        run: go run ./tools/update-users -config site.config.json -out content/users.csv
+
+      - name: Commit updated members
+        run: |
+          git add content/users.csv
+
+          if git diff --cached --quiet; then
+            echo "Group members have not changed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update group members"
+          git push

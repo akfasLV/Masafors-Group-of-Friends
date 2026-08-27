@@ -1,0 +1,23 @@
+{
+  "$schema": "./site.config.schema.json",
+  "site": {
+    "name": "SteamGifts Group",
+    "description": "A website for this SteamGifts group.",
+    "logo": "logo.svg"
+  },
+  "steamGifts": {
+    "groupUrl": "https://www.steamgifts.com/group/XXXXX/your-group"
+  },
+  "modules": {
+    "ownedGames": {
+      "enabled": true,
+      "navigationLabel": "Owned games",
+      "eyebrow": "Steam library",
+      "heading": "Group-owned games",
+      "description": "Browse the games owned by members of our Steam group.",
+      "minimumOwners": 2,
+      "pageSize": 50,
+      "dataFile": "data/owned-games.json"
+    }
+  }
+}

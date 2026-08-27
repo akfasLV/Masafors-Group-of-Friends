@@ -1,0 +1,29 @@
+<div class="min-h-screen bg-slate-950 text-white">
+  <header class="border-b border-white/10 bg-slate-950/90">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4" aria-label="Main navigation">
+      <a routerLink="/" class="flex min-w-0 items-center gap-3" [attr.aria-label]="config.site.name + ' home'">
+        <img class="size-12 shrink-0 rounded-xl" [src]="config.site.logo" alt="" width="48" height="48">
+        <span class="min-w-0">
+          <strong class="block truncate text-base">{{ config.site.name }}</strong>
+          <span class="block truncate text-xs text-slate-400">{{ config.site.description }}</span>
+        </span>
+      </a>
+
+      @if (config.modules.ownedGames.enabled) {
+        <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="bg-white text-slate-950"
+          class="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+          {{ config.modules.ownedGames.navigationLabel }}
+        </a>
+      }
+    </nav>
+  </header>
+
+  <main>
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-white/10 px-6 py-8 text-center text-xs text-slate-500">
+    Built from the SteamGifts group template.
+  </footer>
+</div>
+

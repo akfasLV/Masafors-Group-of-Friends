@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "site.config.json"
+  ],
+  "exclude": [
+    "src/**/*.spec.ts"
+  ]
+}
+

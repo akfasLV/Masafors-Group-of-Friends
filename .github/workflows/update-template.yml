@@ -1,0 +1,131 @@
+name: Update template
+run-name: Update template to ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release to install, for example v0.2.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: template-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository != 'akfasLV/Steamgifts-Group-Template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.TEMPLATE_UPDATE_TOKEN || github.token }}
+
+      - name: Validate requested release
+        env:
+          GH_TOKEN: ${{ secrets.TEMPLATE_UPDATE_TOKEN || github.token }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          if [[ ! "$REQUESTED_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Version must use vMAJOR.MINOR.PATCH, for example v0.2.0." >&2
+            exit 1
+          fi
+
+          gh api "repos/akfasLV/Steamgifts-Group-Template/releases/tags/$REQUESTED_VERSION" --silent
+
+      - name: Check out requested template release
+        uses: actions/checkout@v6
+        with:
+          repository: akfasLV/Steamgifts-Group-Template
+          ref: ${{ inputs.version }}
+          path: .template-source
+
+      - name: Apply managed files and migrations
+        run: node .template-source/tools/update-template.mjs --source .template-source --target . --version "${{ inputs.version }}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate and test website
+        run: npm test
+
+      - name: Build website
+        run: npm run build
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test data tools
+        run: go test ./...
+
+      - name: Create update pull request
+        id: pull-request
+        env:
+          GH_TOKEN: ${{ secrets.TEMPLATE_UPDATE_TOKEN || github.token }}
+          TEMPLATE_UPDATE_TOKEN: ${{ secrets.TEMPLATE_UPDATE_TOKEN }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          UPDATE_BRANCH="template-update/${REQUESTED_VERSION#v}-${GITHUB_RUN_ID}"
+          BODY_FILE="$RUNNER_TEMP/template-update-body.md"
+          RELEASE_NOTES_FILE="$RUNNER_TEMP/template-release-notes.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$UPDATE_BRANCH"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "The website already matches $REQUESTED_VERSION."
+            exit 0
+          fi
+
+          if [[ -z "$TEMPLATE_UPDATE_TOKEN" ]] && ! git diff --cached --quiet -- .github/workflows; then
+            echo "This release changes GitHub workflow files, but the TEMPLATE_UPDATE_TOKEN secret is not configured." >&2
+            echo "Follow docs/UPDATING.md to create a fine-grained token with Workflows write access." >&2
+            exit 1
+          fi
+
+          git commit -m "chore: update template to $REQUESTED_VERSION"
+          git push origin "HEAD:$UPDATE_BRANCH"
+
+          gh api "repos/akfasLV/Steamgifts-Group-Template/releases/tags/$REQUESTED_VERSION" --jq '.body // ""' > "$RELEASE_NOTES_FILE"
+          {
+            echo "This pull request updates the SteamGifts Group Template to **$REQUESTED_VERSION**."
+            echo
+            echo "The update workflow preserved website configuration, member data, branding, and generated data."
+            echo
+            echo "Verification completed before this pull request was created:"
+            echo
+            echo "- Configuration validation"
+            echo "- Updater and Angular tests"
+            echo "- Production build"
+            echo "- Go data-tool tests"
+            echo
+            echo "## Release notes"
+            echo
+            cat "$RELEASE_NOTES_FILE"
+          } > "$BODY_FILE"
+
+          PR_URL="$(gh pr create --base "$DEFAULT_BRANCH" --head "$UPDATE_BRANCH" --title "Update template to $REQUESTED_VERSION" --body-file "$BODY_FILE")"
+          echo "url=$PR_URL" >> "$GITHUB_OUTPUT"
+          echo "### Template update ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "$PR_URL" >> "$GITHUB_STEP_SUMMARY"

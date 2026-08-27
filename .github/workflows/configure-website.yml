@@ -1,0 +1,63 @@
+name: Configure website
+
+on:
+  workflow_dispatch:
+    inputs:
+      group_url:
+        description: Full SteamGifts group URL
+        required: true
+        type: string
+      group_name:
+        description: Group name (leave blank to use the repository name)
+        required: false
+        type: string
+      description:
+        description: Website description (leave blank for an automatic description)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: configure-website
+  cancel-in-progress: false
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Configure website files
+        env:
+          SITE_GROUP_URL: ${{ inputs.group_url }}
+          SITE_GROUP_NAME: ${{ inputs.group_name }}
+          SITE_DESCRIPTION: ${{ inputs.description }}
+          SITE_REPOSITORY_NAME: ${{ github.event.repository.name }}
+        run: node tools/configure-site.mjs
+
+      - name: Validate configuration
+        run: npm run validate
+
+      - name: Commit website configuration
+        run: |
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Website configuration has not changed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: configure website"
+          git push
