@@ -1,7 +1,7 @@
-# SteamGifts Group website
+# Masafors Group of Friends website
 
 <!-- website-description:start -->
-A small, configurable Angular website for publishing the games owned by members of a Steam group. This starter intentionally contains one feature module: **Owned games**.
+Masafors Group of Friends website
 <!-- website-description:end -->
 
 The checked-in `public/data/owned-games.json` contains fictional demonstration data, so the site works before a Steam API key is configured.
@@ -13,26 +13,14 @@ The checked-in `public/data/owned-games.json` contains fictional demonstration d
 - Go 1.25, only when generating owned-games data locally
 - A Steam Web API key, only when generating real data
 
-<!-- template-setup:start -->
-## Quick start
+## Local development
 
-1. In **Actions**, run `Configure website`. Enter the SteamGifts group URL and, optionally, a group name and description. A blank group name is generated from the repository name.
-2. Review the workflow's commit to `site.config.json` and this README title. You can edit either file manually at any time.
-3. Replace `public/logo.svg` with your logo and update `site.logo` if its filename changes.
+```bash
+npm ci
+npm start
+```
 
-#### Local startup
-
-1. Install and run the site:
-
-   ```bash
-   npm ci
-   npm start
-   ```
-
-2. Open <http://localhost:4200>.
-
-Configuration is checked before development and production builds. `site.config.schema.json` also gives JSON-aware editors field validation and autocomplete.
-<!-- template-setup:end -->
+Open <http://localhost:4200>. Configuration is validated before development and production builds.
 
 ## Generate real group data
 
@@ -159,13 +147,3 @@ Set `enabled` to `false` to remove the page and its navigation entry. The site w
 | `npm run data:users` | Refresh `content/users.csv` from the configured SteamGifts group |
 | `npm run data:owned` | Generate aggregate owned-games data |
 | `go test ./...` | Test the Go data generators |
-
-<!-- template-maintainer:start -->
-## Publishing this starter as a template
-
-This folder is designed to become its own repository. After moving or pushing it to GitHub, open **Settings** and enable **Template repository**. Users can then choose **Use this template → Create a new repository**.
-
-Choose and add an open-source license before publishing. This initial version deliberately does not assume a license.
-
-Maintainers should follow [`docs/RELEASING.md`](docs/RELEASING.md). Ready-to-paste notes for the first release are available at [`docs/releases/v0.1.0.md`](docs/releases/v0.1.0.md).
-<!-- template-maintainer:end -->

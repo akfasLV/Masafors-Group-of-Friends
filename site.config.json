@@ -1,12 +1,12 @@
 {
   "$schema": "./site.config.schema.json",
   "site": {
-    "name": "SteamGifts Group",
-    "description": "A website for this SteamGifts group.",
+    "name": "Masafors Group of Friends",
+    "description": "Masafors Group of Friends website",
     "logo": "logo.svg"
   },
   "steamGifts": {
-    "groupUrl": "https://www.steamgifts.com/group/XXXXX/your-group"
+    "groupUrl": "https://www.steamgifts.com/group/IRU2a/masasgof"
   },
   "modules": {
     "ownedGames": {
